@@ -21,9 +21,14 @@ button{width:100%;padding:16px;font-size:17px;font-weight:500;border-radius:50px
 h2{font-family:'Playfair Display',serif;font-size:22px;margin:25px 0 10px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .item{position:relative}
-.grid img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:16px;border:3px solid #fff;box-shadow:0 5px 15px rgba(0,0,0,0.1);display:block}
+.grid img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:16px;border:3px solid #fff;box-shadow:0 5px 15px rgba(0,0,0,0.1);display:block;cursor:pointer}
 .delBtn{position:absolute;top:6px;right:6px;width:28px;height:28px;padding:0;border-radius:50%;background:#ff4d4d;color:white;font-size:16px;line-height:28px;box-shadow:0 2px 8px rgba(0,0,0,0.3);cursor:pointer}
 .footer{font-size:12px;color:#aaa;margin-top:20px}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,0.92);display:none;align-items:center;justify-content:center;z-index:999;padding:15px}
+.lightbox.show{display:flex}
+.lightbox img{max-width:95%;max-height:85vh;border-radius:12px;object-fit:contain}
+.lightbox .close{position:absolute;top:15px;right:18px;color:white;font-size:35px;cursor:pointer}
+.lightbox .hint{position:absolute;bottom:20px;left:0;right:0;color:#ddd;font-size:13px}
 </style>
 </head>
 <body>
@@ -38,15 +43,23 @@ h2{font-family:'Playfair Display',serif;font-size:22px;margin:25px 0 10px}
 <button class="btn-white" onclick="document.getElementById('fileInputGallery').click()">🖼️ Upload Dari Gallery</button>
 <p id="status"></p>
 <h2>✨ Live Gallery ✨</h2>
-<p style="font-size:12px;color:#999">Gambar kamu saja ada butang ❌ untuk padam</p>
+<p style="font-size:12px;color:#999">Tekan gambar untuk view besar. Gambar kamu saja ada butang ❌ untuk padam</p>
 <div class="grid" id="gallery"></div>
 <div class="footer">Thank you for celebrating with us ❤️</div>
 </div>
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <span class="close">×</span>
+  <img id="lightboxImg" src="">
+  <div class="hint">Tekan di mana-mana untuk tutup</div>
+</div>
+
 <script>
 const SUPABASE_URL = "https://cvllajvwirxyfxqaszjs.supabase.co";
 const SUPABASE_KEY = "sb_publishable_A36CyCP51S3vwozGx1B3gQ_8pAOx6ms";
 const BUCKET = "Majlis Photo";
 const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 function getMyUploads(){
   try{ return JSON.parse(localStorage.getItem('myUploads')||'[]'); }catch(e){ return []; }
 }
@@ -54,6 +67,13 @@ function saveMyUpload(name){
   let arr = getMyUploads();
   arr.push(name);
   localStorage.setItem('myUploads', JSON.stringify(arr));
+}
+function openLightbox(url){
+  document.getElementById('lightboxImg').src = url;
+  document.getElementById('lightbox').classList.add('show');
+}
+function closeLightbox(){
+  document.getElementById('lightbox').classList.remove('show');
 }
 async function loadGallery(){
   const {data} = await client.storage.from(BUCKET).list('', {limit:100, sortBy:{column:'created_at', order:'desc'}});
@@ -64,9 +84,9 @@ async function loadGallery(){
     const {data:u} = client.storage.from(BUCKET).getPublicUrl(f.name);
     let btn = "";
     if(my.includes(f.name)){
-      btn = `<button class="delBtn" onclick="deleteMyPhoto('${f.name}')">×</button>`;
+      btn = `<button class="delBtn" onclick="event.stopPropagation(); deleteMyPhoto('${f.name}')">×</button>`;
     }
-    html += `<div class="item"><img src="${u.publicUrl}">${btn}</div>`;
+    html += `<div class="item"><img src="${u.publicUrl}" onclick="openLightbox('${u.publicUrl}')">${btn}</div>`;
   }
   document.getElementById('gallery').innerHTML = html;
 }
