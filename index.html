@@ -9,7 +9,7 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:'Poppins',sans-serif;background:#f9f5f0;color:#2b2118;padding-bottom:90px}
 .header{position:sticky;top:0;background:rgba(249,245,240,0.95);backdrop-filter:blur(8px);z-index:10;padding:14px 16px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eee}
-.header .left{display:flex;align-items:center;gap:12px;text-align:left}
+.header .left{display:flex;align-items:center;gap:12px}
 .back{width:38px;height:38px;border-radius:50%;border:1px solid #ddd;background:white;font-size:18px;cursor:pointer}
 .header h3{margin:0;font-size:12px;letter-spacing:2px;color:#8a7a5a;font-weight:600}
 .header h1{margin:2px 0 0;font-family:'Playfair Display',serif;font-size:24px;font-weight:600;line-height:1}
@@ -31,7 +31,6 @@ body{margin:0;font-family:'Poppins',sans-serif;background:#f9f5f0;color:#2b2118;
 .memory .name{font-size:11.5px;letter-spacing:1.5px;font-weight:600;color:#5a4a3a;text-transform:uppercase}
 .likeBtn{background:none;border:none;font-size:14px;color:#444;display:flex;gap:5px;align-items:center;cursor:pointer}
 .likeBtn.liked{color:#e74c3c}
-.likeBtn:disabled{opacity:.5}
 .delBtn{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,0.6);color:white;border:none;font-size:16px;z-index:2;cursor:pointer}
 .bottomBar{position:fixed;bottom:0;left:0;right:0;background:#f9f5f0;padding:12px 16px 18px;z-index:20}
 .shareBtn{width:100%;max-width:520px;margin:0 auto;display:block;padding:16px;border-radius:30px;border:none;background:#3b2f2a;color:white;font-size:15px;font-weight:500;cursor:pointer}
@@ -54,7 +53,7 @@ body{margin:0;font-family:'Poppins',sans-serif;background:#f9f5f0;color:#2b2118;
 </head>
 <body>
 <div class="header">
-  <div class="left"><button class="back" onclick="history.back()">←</button><div><h3>EYMAN & WANIE</h3><h1 data-i18n="guestMemories">Guest memories</h1></div></div>
+  <div class="left"><button class="back" onclick="history.back()">←</button><div><h3>EYMAN & WANIE</h3><h1>Guest memories</h1></div></div>
   <div class="lang"><button id="btnEN" class="active" onclick="setLang('en')">EN</button><button id="btnBM" onclick="setLang('bm')">BM</button></div>
 </div>
 <div class="hero">
@@ -75,8 +74,8 @@ body{margin:0;font-family:'Poppins',sans-serif;background:#f9f5f0;color:#2b2118;
 </div>
 <div class="modal" id="wishModal">
   <div class="modalBox">
-    <div style="font-weight:600;font-size:16px" data-i18n="shareTitle">Share a memory 💌</div>
-    <div style="font-size:12px;color:#999;margin:4px 0 12px" data-i18n="shareSub">Tulis wish kamu untuk Eyman & Wanie</div>
+    <div style="font-weight:600;font-size:16px">Share a memory 💌</div>
+    <div style="font-size:12px;color:#999;margin:4px 0 12px">Tulis wish kamu untuk Eyman & Wanie</div>
     <img id="previewImg"><video id="previewVideo" controls></video>
     <input id="inputName" placeholder="Nama kamu... contoh: Danial" maxlength="30">
     <textarea id="inputWish" placeholder="Selamat Pengantin Baru! Semoga ikatan perkahwinan ini kekal bahagia hingga ke Jannah..." maxlength="500"></textarea>
@@ -87,55 +86,37 @@ body{margin:0;font-family:'Poppins',sans-serif;background:#f9f5f0;color:#2b2118;
 <div class="lightbox" id="lightbox" onclick="closeLightbox()"><span class="close">×</span><img id="lightboxImg"><video id="lightboxVideo" controls style="display:none"></video></div>
 <script>
 const SUPABASE_URL = "https://cvllajvwirxyfxqaszjs.supabase.co";
-const SUPABASE_KEY = "sb_publishable_A36CyCP51S3vwozGx1B3gQ_8pAOx6ms";
-const BUCKET = "Majlis Photo";
+const SUPABASE_KEY = "sb_publishable_A36CyCP51S3vwozGx1B3gQ_8pAOx6ms"; // key sb_publishable_ kau yang tadi tu
+const CLOUD_NAME = "sr9aukpt";
+const UPLOAD_PRESET = "wedding_guest";
 const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 let selectedFile=null;
 let myUploads=JSON.parse(localStorage.getItem('myUploads')||'[]');
 let likedIds=JSON.parse(localStorage.getItem('likedIds')||'[]');
 let currentLang = localStorage.getItem('lang') || 'en';
-
 const TEXTS = {
   en: { guestMemories:"Guest memories", shareBtn:"📷  Share a memory", heroSub:"Scan, Snap & Share! Share our memories 📸", shareTitle:"Share a memory 💌", shareSub:"Write your wish for Eyman & Wanie", readMore:"Read full message", showLess:"Show less", uploading:"Uploading... please wait ✨", done:"Done! Thank you! ❤️", empty:"No memories yet.<br>Be the first to share! ✨", confirmDelete:"Delete this?" },
   bm: { guestMemories:"Kenangan Tetamu", shareBtn:"📷  Kongsi Kenangan", heroSub:"Scan, Snap & Share Ba! Kongsi kenangan kita 📸", shareTitle:"Kongsi Kenangan 💌", shareSub:"Tulis wish kamu untuk Eyman & Wanie", readMore:"Baca penuh", showLess:"Tunjuk kurang", uploading:"Uploading... sabar ya ✨", done:"Siap! Thank you ba! ❤️", empty:"Belum ada memory lagi.<br>Jadi yang pertama kongsi! ✨", confirmDelete:"Padam ni?" }
 };
-
-function setLang(l){
-  currentLang=l; localStorage.setItem('lang',l);
-  document.getElementById('btnEN').classList.toggle('active', l==='en');
-  document.getElementById('btnBM').classList.toggle('active', l==='bm');
-  const t=TEXTS[l];
-  document.querySelector('[data-i18n="guestMemories"]').innerText=t.guestMemories;
-  document.getElementById('shareBtn').innerText=t.shareBtn;
-  document.getElementById('heroSub').innerText=t.heroSub;
-  document.querySelector('[data-i18n="shareTitle"]').innerText=t.shareTitle;
-  document.querySelector('[data-i18n="shareSub"]').innerText=t.shareSub;
-  loadGallery();
-}
-
-function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'); }
-
+function setLang(l){ currentLang=l; localStorage.setItem('lang',l); document.getElementById('btnEN').classList.toggle('active', l==='en'); document.getElementById('btnBM').classList.toggle('active', l==='bm'); const t=TEXTS[l]; document.getElementById('shareBtn').innerText=t.shareBtn; document.getElementById('heroSub').innerText=t.heroSub; loadGallery(); }
+function escapeHtml(s){ return String(s||"").replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'); }
 function showChoice(){ const c=document.getElementById('choice'); c.style.display = c.style.display=='flex' ? 'none' : 'flex'; }
 function closeModal(){ document.getElementById('wishModal').classList.remove('show'); selectedFile=null; }
-function openLightbox(url, isVideo){
-  const lb=document.getElementById('lightbox');
-  if(isVideo){ document.getElementById('lightboxImg').style.display='none'; const v=document.getElementById('lightboxVideo'); v.style.display='block'; v.src=url; v.play().catch(()=>{}); }
-  else { document.getElementById('lightboxVideo').style.display='none'; document.getElementById('lightboxVideo').pause(); const im=document.getElementById('lightboxImg'); im.style.display='block'; im.src=url; }
-  lb.classList.add('show');
-}
+function openLightbox(url, isVideo){ const lb=document.getElementById('lightbox'); if(isVideo){ document.getElementById('lightboxImg').style.display='none'; const v=document.getElementById('lightboxVideo'); v.style.display='block'; v.src=url; v.play().catch(()=>{}); } else { document.getElementById('lightboxVideo').style.display='none'; document.getElementById('lightboxVideo').pause(); const im=document.getElementById('lightboxImg'); im.style.display='block'; im.src=url; } lb.classList.add('show'); }
 function closeLightbox(){ document.getElementById('lightbox').classList.remove('show'); const v=document.getElementById('lightboxVideo'); v.pause(); v.src=""; }
-function handleFile(e){
-  const f=e.target.files[0]; if(!f) return;
-  if(f.size > 50*1024*1024){ alert('File terlalu besar, max 50MB'); e.target.value=""; return; }
-  selectedFile=f;
-  const url=URL.createObjectURL(f); const isVideo=f.type.startsWith('video');
-  document.getElementById('previewImg').style.display = isVideo?'none':'block';
-  document.getElementById('previewVideo').style.display = isVideo?'block':'none';
-  if(isVideo) document.getElementById('previewVideo').src=url; else document.getElementById('previewImg').src=url;
-  document.getElementById('choice').style.display='none';
-  document.getElementById('wishModal').classList.add('show');
-  e.target.value="";
+function handleFile(e){ const f=e.target.files[0]; if(!f) return; if(f.size > 100*1024*1024){ alert('File terlalu besar, max 100MB'); e.target.value=""; return; } selectedFile=f; const url=URL.createObjectURL(f); const isVideo=f.type.startsWith('video'); document.getElementById('previewImg').style.display = isVideo?'none':'block'; document.getElementById('previewVideo').style.display = isVideo?'block':'none'; if(isVideo) document.getElementById('previewVideo').src=url; else document.getElementById('previewImg').src=url; document.getElementById('choice').style.display='none'; document.getElementById('wishModal').classList.add('show'); e.target.value=""; }
+
+async function uploadToCloudinary(file){
+  const form = new FormData();
+  form.append('file', file);
+  form.append('upload_preset', UPLOAD_PRESET);
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`, { method:'POST', body: form });
+  const data = await res.json();
+  if(!data.secure_url) throw new Error(data.error?.message || 'Cloudinary upload gagal');
+  return data;
 }
+
 async function submitMemory(){
   if(!selectedFile) return;
   const btn=document.getElementById('submitBtn'); btn.disabled=true; btn.innerText="Uploading...";
@@ -143,28 +124,38 @@ async function submitMemory(){
   const wish=document.getElementById('inputWish').value.trim()||"Selamat Pengantin Baru! ❤️";
   const isVideo=selectedFile.type.startsWith('video');
   closeModal(); document.getElementById('status').innerText=TEXTS[currentLang].uploading;
-  const ext = selectedFile.name.split('.').pop().toLowerCase();
-  const fileName=Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
-  const {error:upErr}=await client.storage.from(BUCKET).upload(fileName, selectedFile, {cacheControl:'3600', upsert:false});
-  if(upErr){ document.getElementById('status').innerText="Error: "+upErr.message; btn.disabled=false; btn.innerText="Share Memory ✨"; return; }
-  const {error:dbErr}=await client.from('guest_memories').insert([{image_name:fileName, name:name.toUpperCase().slice(0,30), wish:wish.slice(0,500), likes:0, is_video:isVideo}]);
-  if(dbErr){ document.getElementById('status').innerText="Error: "+dbErr.message; btn.disabled=false; btn.innerText="Share Memory ✨"; return; }
-  myUploads.push(fileName); localStorage.setItem('myUploads', JSON.stringify(myUploads));
-  document.getElementById('status').innerText=TEXTS[currentLang].done;
-  document.getElementById('inputName').value=""; document.getElementById('inputWish').value=""; selectedFile=null; btn.disabled=false; btn.innerText="Share Memory ✨"; loadGallery();
+  try{
+    const up = await uploadToCloudinary(selectedFile);
+    // up.public_id = id kat Cloudinary, up.secure_url = link gambar
+    const {error:dbErr}=await client.from('guest_memories').insert([{image_name: up.public_id, image_url: up.secure_url, name:name.toUpperCase().slice(0,30), wish:wish.slice(0,500), likes:0, is_video:isVideo}]);
+    if(dbErr) throw dbErr;
+    myUploads.push(up.public_id); localStorage.setItem('myUploads', JSON.stringify(myUploads));
+    document.getElementById('status').innerText=TEXTS[currentLang].done;
+    document.getElementById('inputName').value=""; document.getElementById('inputWish').value=""; selectedFile=null;
+  }catch(e){ document.getElementById('status').innerText="Error: "+e.message; console.error(e); }
+  btn.disabled=false; btn.innerText="Share Memory ✨"; loadGallery();
 }
+
 async function loadGallery(){
   const {data, error}=await client.from('guest_memories').select('*').order('created_at',{ascending:false}).limit(100);
   if(error){ document.getElementById('gallery').innerHTML="<div class='empty'>Error load: "+escapeHtml(error.message)+"</div>"; return; }
-  let html="";
-  const t=TEXTS[currentLang];
+  let html=""; const t=TEXTS[currentLang];
   if(data) for(let m of data){
-    const {data:u}=client.storage.from(BUCKET).getPublicUrl(m.image_name);
+    // Kalau gambar lama dari Supabase Storage, guna cara lama. Kalau baru dari Cloudinary, guna image_url
+    let imgUrl = m.image_url;
+    if(!imgUrl && m.image_name){
+      const {data:u} = client.storage.from("Majlis Photo").getPublicUrl(m.image_name);
+      imgUrl = u.publicUrl;
+    }
+    // Auto optimize Cloudinary: tambah q_auto,f_auto,w_1200 kat URL
+    if(imgUrl && imgUrl.includes('res.cloudinary.com')){
+      imgUrl = imgUrl.replace('/upload/', '/upload/q_auto,f_auto,w_1200/');
+    }
     const isLiked=likedIds.includes(m.id);
     const isMine=myUploads.includes(m.image_name);
     const delBtn=isMine?`<button class="delBtn" onclick="event.stopPropagation(); deleteMyPhoto(${m.id},'${m.image_name}')">×</button>`:"";
-    const wishId="wish-"+m.id; const isLong=m.wish.length>90;
-    let media = m.is_video ? `<div style="position:relative"><video src="${u.publicUrl}" muted playsinline preload="none" onclick="openLightbox('${u.publicUrl}',true)"></video><button class="playBtn">▶</button></div>` : `<img src="${u.publicUrl}" onclick="openLightbox('${u.publicUrl}',false)" loading="lazy">`;
+    const wishId="wish-"+m.id; const isLong=(m.wish||"").length>90;
+    let media = m.is_video ? `<div style="position:relative"><video src="${imgUrl}" muted playsinline preload="none" onclick="openLightbox('${imgUrl}',true)"></video><button class="playBtn">▶</button></div>` : `<img src="${imgUrl}" onclick="openLightbox('${imgUrl}',false)" loading="lazy">`;
     html+=`<div class="memory">${delBtn}${media}<div class="body"><div class="wish ${isLong?'short':''}" id="${wishId}">${escapeHtml(m.wish)}</div>${isLong?`<span class="readMore" onclick="document.getElementById('${wishId}').classList.toggle('short'); this.innerText=this.innerText=='${t.readMore}'?'${t.showLess}':'${t.readMore}'">${t.readMore}</span>`:''}<div class="foot"><span class="name">${escapeHtml(m.name)}</span><button class="likeBtn ${isLiked?'liked':''}" onclick="toggleLike(${m.id},this)">${isLiked?'❤️':'♡'} ${m.likes}</button></div></div></div>`;
   }
   if(!data||data.length==0) html="<div class='empty'>"+t.empty+"</div>";
@@ -176,13 +167,17 @@ async function toggleLike(id, btn){
   const fn = liked ? 'decrement_likes' : 'increment_likes';
   const {error}=await client.rpc(fn, {row_id: id});
   if(!error){ if(liked) likedIds=likedIds.filter(x=>x!==id); else likedIds.push(id); localStorage.setItem('likedIds',JSON.stringify(likedIds)); await loadGallery(); }
-  else { alert('Like gagal, cuba lagi'); btn.disabled=false; }
+  else {
+    // Fallback kalau RPC belum buat lagi, guna cara lama
+    const {data} = await client.from('guest_memories').select('likes').eq('id',id).single();
+    if(data) await client.from('guest_memories').update({likes: liked ? data.likes-1 : data.likes+1}).eq('id',id);
+    if(liked) likedIds=likedIds.filter(x=>x!==id); else likedIds.push(id);
+    localStorage.setItem('likedIds',JSON.stringify(likedIds)); await loadGallery();
+  }
 }
 async function deleteMyPhoto(id,name){
   if(!confirm(TEXTS[currentLang].confirmDelete)) return;
-  const {error:dbErr}=await client.from('guest_memories').delete().eq('id',id);
-  if(dbErr){ alert('Delete gagal: '+dbErr.message); return; }
-  await client.storage.from(BUCKET).remove([name]);
+  await client.from('guest_memories').delete().eq('id',id);
   myUploads=myUploads.filter(n=>n!==name); localStorage.setItem('myUploads',JSON.stringify(myUploads)); loadGallery();
 }
 document.getElementById('fileInputCam').addEventListener('change',handleFile);
