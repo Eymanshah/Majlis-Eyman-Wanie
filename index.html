@@ -19,7 +19,7 @@ button{cursor:pointer}
 .btn-white{width:100%;padding:14px;font-size:15px;border-radius:50px;border:1px solid #e8d5b5;background:white;color:#4a3b2a;margin-top:8px}
 #status{font-size:14px;color:#b89a5a;margin:10px 0;min-height:20px}
 h2{font-family:'Playfair Display',serif;font-size:22px;margin:22px 0 12px}
-.formBox{background:#fffaf0;border:1px solid #e8d5b5;border-radius:18px;padding:14px;text-align:left;display:none;margin-top:14px}
+.formBox{background:#fffaf0;border:1px solid #e8d5b5;border-radius:18px;padding:14px;text-align:left;margin-top:14px}
 .formBox input,.formBox textarea{width:100%;padding:12px;border-radius:12px;border:1px solid #e8d5b5;font-family:'Poppins';font-size:14px;margin:6px 0;outline:none}
 .formBox textarea{height:70px;resize:none}
 .preview{width:100%;border-radius:14px;margin:8px 0;display:none;max-height:250px;object-fit:cover}
@@ -56,11 +56,12 @@ h2{font-family:'Playfair Display',serif;font-size:22px;margin:22px 0 12px}
 <button class="btn-white" onclick="document.getElementById('fileInputGallery').click()">🖼️ Upload Dari Gallery</button>
 
 <div class="formBox" id="formBox">
+  <div style="font-size:13px;font-weight:600;color:#8a7a5a">1. Pilih Gambar Dulu, Baru Isi Wish 👇</div>
   <img id="previewImg" class="preview">
+  <div id="noPhotoText" style="font-size:12px;color:#999;margin:8px 0">Belum ada gambar dipilih. Tekan Snap / Upload di atas dulu.</div>
   <input id="inputName" placeholder="Nama kamu... contoh: Danial">
-  <textarea id="inputWish" placeholder="Tulis wish untuk Eyman & Wanie... contoh: Selamat Pengantin Baru! Semoga kekal bahagia hingga ke Jannah ❤️"></textarea>
+  <textarea id="inputWish" placeholder="Tulis wish untuk Eyman & Wanie..."></textarea>
   <button class="btn-gold" onclick="submitMemory()">✨ Share Memory</button>
-  <button class="btn-white" onclick="cancelForm()">Cancel</button>
 </div>
 
 <p id="status"></p>
@@ -83,42 +84,40 @@ let selectedFile = null;
 let myUploads = JSON.parse(localStorage.getItem('myUploads')||'[]');
 let likedIds = JSON.parse(localStorage.getItem('likedIds')||'[]');
 
-function getMyUploads(){ return myUploads; }
 function openLightbox(url){ document.getElementById('lightboxImg').src=url; document.getElementById('lightbox').classList.add('show'); }
 function closeLightbox(){ document.getElementById('lightbox').classList.remove('show'); }
 
 function handleFile(e){
-  const f = e.target.files[0]; if(!f) return;
+  const f = e.target.files[0];
+  if(!f){ document.getElementById('status').innerText="Tiada gambar dipilih"; return; }
   selectedFile = f;
   const url = URL.createObjectURL(f);
-  document.getElementById('previewImg').src = url;
-  document.getElementById('previewImg').style.display='block';
-  document.getElementById('formBox').style.display='block';
-  document.getElementById('status').innerText = "Isi nama & wish kamu dulu ya ✨";
-  document.getElementById('formBox').scrollIntoView({behavior:'smooth'});
+  const prev = document.getElementById('previewImg');
+  prev.src = url; prev.style.display='block';
+  document.getElementById('noPhotoText').style.display='none';
+  document.getElementById('status').innerText = "Gambar dipilih ✅ Sekarang isi nama & wish, lepas tu tekan Share Memory";
   e.target.value="";
 }
-function cancelForm(){ selectedFile=null; document.getElementById('formBox').style.display='none'; }
-
 async function submitMemory(){
-  if(!selectedFile){ alert("Pilih gambar dulu"); return; }
+  if(!selectedFile){ alert("Pilih gambar dulu! Tekan Snap / Upload di atas"); return; }
   const name = document.getElementById('inputName').value.trim() || "A GUEST";
   const wish = document.getElementById('inputWish').value.trim() || "Selamat Pengantin Baru! ❤️";
   document.getElementById('status').innerText = "Uploading... sabar ya ✨";
   const fileName = Date.now() + "-" + selectedFile.name.replace(/[^a-zA-Z0-9.-]/g,'');
   const {error: upErr} = await client.storage.from(BUCKET).upload(fileName, selectedFile);
-  if(upErr){ document.getElementById('status').innerText = "Error: "+upErr.message; return; }
+  if(upErr){ document.getElementById('status').innerText = "Error Upload: "+upErr.message; return; }
   const {error: dbErr} = await client.from('guest_memories').insert([{image_name:fileName, name:name.toUpperCase(), wish:wish, likes:0}]);
-  if(dbErr){ document.getElementById('status').innerText = "Error DB: "+dbErr.message; return; }
+  if(dbErr){ document.getElementById('status').innerText = "Error DB: "+dbErr.message + " - Kau belum buat table lagi!"; return; }
   myUploads.push(fileName); localStorage.setItem('myUploads', JSON.stringify(myUploads));
   document.getElementById('status').innerText = "Siap! Thank you ba! ❤️";
-  document.getElementById('formBox').style.display='none';
   document.getElementById('inputName').value=""; document.getElementById('inputWish').value="";
+  document.getElementById('previewImg').style.display='none';
+  document.getElementById('noPhotoText').style.display='block';
   selectedFile=null; loadGallery();
 }
-
 async function loadGallery(){
-  const {data} = await client.from('guest_memories').select('*').order('created_at',{ascending:false}).limit(100);
+  const {data, error} = await client.from('guest_memories').select('*').order('created_at',{ascending:false}).limit(100);
+  if(error){ document.getElementById('gallery').innerHTML = "<p style='grid-column:1/3;color:red;font-size:12px'>Table belum dibuat: "+error.message+"</p>"; return; }
   let html="";
   if(data) for(let m of data){
     const {data:u} = client.storage.from(BUCKET).getPublicUrl(m.image_name);
@@ -135,7 +134,6 @@ async function loadGallery(){
   if(!data || data.length==0) html = "<p style='grid-column:1/3;color:#999;font-size:13px'>Belum ada memory lagi. Jadi yang pertama kongsi! ✨</p>";
   document.getElementById('gallery').innerHTML = html;
 }
-
 async function toggleLike(id, currentLikes, btn){
   let isLiked = likedIds.includes(id);
   let newLikes = isLiked ? currentLikes-1 : currentLikes+1;
