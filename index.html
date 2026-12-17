@@ -4,31 +4,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Majlis Eyman & Wanie</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:'Poppins',sans-serif;background:#fdf8f0;background-image:radial-gradient(#e8d5b5 1px, transparent 1px);background-size:22px 22px;color:#4a3b2a;text-align:center;padding:20px}
-.card{max-width:520px;margin:0 auto;background:rgba(255,255,255,0.92);border:1px solid #e8d5b5;border-radius:24px;padding:28px 20px;box-shadow:0 15px 40px rgba(0,0,0,0.08)}
-.top{font-size:12px;letter-spacing:4px;color:#b89a5a;text-transform:uppercase}
-h1{font-family:'Playfair Display',serif;font-size:38px;line-height:1.1;margin:12px 0 5px;color:#3a2e1f}
+body{margin:0;font-family:'Poppins',sans-serif;background:#fdf8f0;background-image:radial-gradient(#e8d5b5 1px, transparent 1px);background-size:22px 22px;color:#4a3b2a;text-align:center;padding:15px}
+.card{max-width:560px;margin:0 auto;background:rgba(255,255,255,0.92);border:1px solid #e8d5b5;border-radius:24px;padding:24px 16px;box-shadow:0 15px 40px rgba(0,0,0,0.08)}
+.top{font-size:11px;letter-spacing:4px;color:#b89a5a;text-transform:uppercase}
+h1{font-family:'Playfair Display',serif;font-size:36px;line-height:1.1;margin:10px 0 5px}
 h1 span{color:#c9a24b;font-style:italic}
-.divider{width:60px;height:2px;background:#c9a24b;margin:16px auto}
-p.sub{font-weight:300;color:#7a6a55;margin:0 0 20px}
-button{width:100%;padding:16px;font-size:17px;font-weight:500;border-radius:50px;border:none;margin:7px 0;cursor:pointer}
-.btn-gold{background:linear-gradient(135deg,#d4af37,#b89a5a);color:white;box-shadow:0 8px 20px rgba(212,175,55,0.35)}
-.btn-white{background:white;color:#4a3b2a;border:1px solid #e8d5b5}
-#status{font-size:14px;color:#b89a5a;margin:12px 0;min-height:20px}
-h2{font-family:'Playfair Display',serif;font-size:22px;margin:25px 0 10px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.item{position:relative}
-.grid img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:16px;border:3px solid #fff;box-shadow:0 5px 15px rgba(0,0,0,0.1);display:block;cursor:pointer}
-.delBtn{position:absolute;top:6px;right:6px;width:28px;height:28px;padding:0;border-radius:50%;background:#ff4d4d;color:white;font-size:16px;line-height:28px;box-shadow:0 2px 8px rgba(0,0,0,0.3);cursor:pointer}
+.divider{width:60px;height:2px;background:#c9a24b;margin:14px auto}
+p.sub{font-weight:300;color:#7a6a55;margin:0 0 18px;font-size:14px}
+button{cursor:pointer}
+.btn-gold{width:100%;padding:16px;font-size:17px;font-weight:500;border-radius:50px;border:none;background:linear-gradient(135deg,#d4af37,#b89a5a);color:white;box-shadow:0 8px 20px rgba(212,175,55,0.35)}
+.btn-white{width:100%;padding:14px;font-size:15px;border-radius:50px;border:1px solid #e8d5b5;background:white;color:#4a3b2a;margin-top:8px}
+#status{font-size:14px;color:#b89a5a;margin:10px 0;min-height:20px}
+h2{font-family:'Playfair Display',serif;font-size:22px;margin:22px 0 12px}
+.formBox{background:#fffaf0;border:1px solid #e8d5b5;border-radius:18px;padding:14px;text-align:left;display:none;margin-top:14px}
+.formBox input,.formBox textarea{width:100%;padding:12px;border-radius:12px;border:1px solid #e8d5b5;font-family:'Poppins';font-size:14px;margin:6px 0;outline:none}
+.formBox textarea{height:70px;resize:none}
+.preview{width:100%;border-radius:14px;margin:8px 0;display:none;max-height:250px;object-fit:cover}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.memory{background:white;border-radius:18px;overflow:hidden;box-shadow:0 5px 18px rgba(0,0,0,0.08);text-align:left;border:1px solid #f0e6d5}
+.memory img{width:100%;display:block;cursor:pointer;object-fit:cover}
+.memory .body{padding:12px 12px 10px}
+.memory .wish{font-size:13px;line-height:1.5;color:#4a3b2a;white-space:pre-wrap;word-break:break-word}
+.memory .wish.short{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.readMore{font-size:12px;color:#8a7a5a;text-decoration:underline;cursor:pointer;display:block;margin-top:6px}
+.memory .foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;border-top:1px solid #f5eedd;padding-top:9px}
+.memory .name{font-size:11px;letter-spacing:1px;font-weight:600;color:#7a6a55;text-transform:uppercase}
+.likeBtn{background:none;border:none;font-size:15px;color:#888;display:flex;gap:4px;align-items:center}
+.likeBtn.liked{color:#e74c3c}
+.delBtn{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:#ff4d4d;color:white;border:none;font-size:16px;z-index:2}
+.wrap{position:relative}
 .footer{font-size:12px;color:#aaa;margin-top:20px}
 .lightbox{position:fixed;inset:0;background:rgba(0,0,0,0.92);display:none;align-items:center;justify-content:center;z-index:999;padding:15px}
 .lightbox.show{display:flex}
-.lightbox img{max-width:95%;max-height:85vh;border-radius:12px;object-fit:contain}
+.lightbox img{max-width:95%;max-height:85vh;border-radius:12px}
 .lightbox .close{position:absolute;top:15px;right:18px;color:white;font-size:35px;cursor:pointer}
-.lightbox .hint{position:absolute;bottom:20px;left:0;right:0;color:#ddd;font-size:13px}
 </style>
 </head>
 <body>
@@ -36,14 +48,23 @@ h2{font-family:'Playfair Display',serif;font-size:22px;margin:25px 0 10px}
 <div class="top">✦ The Wedding Of ✦</div>
 <h1>Eyman <span>&</span><br>Wanie</h1>
 <div class="divider"></div>
-<p class="sub">Snap & Share!<br>Kongsi kenangan kita hari ini 📸</p>
+<p class="sub">Scan, Snap & Share Ba!<br>Kongsi kenangan kita hari ini 📸</p>
+
 <input type="file" id="fileInputCam" accept="image/*" capture="environment" hidden>
 <input type="file" id="fileInputGallery" accept="image/*" hidden>
-<button class="btn-gold" onclick="document.getElementById('fileInputCam').click()">📷 Snap Photo</button>
-<button class="btn-white" onclick="document.getElementById('fileInputGallery').click()">🖼️ Upload From Gallery</button>
+<button class="btn-gold" onclick="document.getElementById('fileInputCam').click()">📷 Snap Gambar</button>
+<button class="btn-white" onclick="document.getElementById('fileInputGallery').click()">🖼️ Upload Dari Gallery</button>
+
+<div class="formBox" id="formBox">
+  <img id="previewImg" class="preview">
+  <input id="inputName" placeholder="Nama kamu... contoh: Danial">
+  <textarea id="inputWish" placeholder="Tulis wish untuk Eyman & Wanie... contoh: Selamat Pengantin Baru! Semoga kekal bahagia hingga ke Jannah ❤️"></textarea>
+  <button class="btn-gold" onclick="submitMemory()">✨ Share Memory</button>
+  <button class="btn-white" onclick="cancelForm()">Cancel</button>
+</div>
+
 <p id="status"></p>
-<h2>✨ Live Gallery ✨</h2>
-<p style="font-size:12px;color:#999">Tekan gambar untuk view besar. Gambar kamu saja ada butang ❌ untuk padam</p>
+<h2>✨ Guest Memories ✨</h2>
 <div class="grid" id="gallery"></div>
 <div class="footer">Thank you for celebrating with us ❤️</div>
 </div>
@@ -51,7 +72,6 @@ h2{font-family:'Playfair Display',serif;font-size:22px;margin:25px 0 10px}
 <div class="lightbox" id="lightbox" onclick="closeLightbox()">
   <span class="close">×</span>
   <img id="lightboxImg" src="">
-  <div class="hint">Tekan di mana-mana untuk tutup</div>
 </div>
 
 <script>
@@ -59,59 +79,82 @@ const SUPABASE_URL = "https://cvllajvwirxyfxqaszjs.supabase.co";
 const SUPABASE_KEY = "sb_publishable_A36CyCP51S3vwozGx1B3gQ_8pAOx6ms";
 const BUCKET = "Majlis Photo";
 const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let selectedFile = null;
+let myUploads = JSON.parse(localStorage.getItem('myUploads')||'[]');
+let likedIds = JSON.parse(localStorage.getItem('likedIds')||'[]');
 
-function getMyUploads(){
-  try{ return JSON.parse(localStorage.getItem('myUploads')||'[]'); }catch(e){ return []; }
+function getMyUploads(){ return myUploads; }
+function openLightbox(url){ document.getElementById('lightboxImg').src=url; document.getElementById('lightbox').classList.add('show'); }
+function closeLightbox(){ document.getElementById('lightbox').classList.remove('show'); }
+
+function handleFile(e){
+  const f = e.target.files[0]; if(!f) return;
+  selectedFile = f;
+  const url = URL.createObjectURL(f);
+  document.getElementById('previewImg').src = url;
+  document.getElementById('previewImg').style.display='block';
+  document.getElementById('formBox').style.display='block';
+  document.getElementById('status').innerText = "Isi nama & wish kamu dulu ya ✨";
+  document.getElementById('formBox').scrollIntoView({behavior:'smooth'});
+  e.target.value="";
 }
-function saveMyUpload(name){
-  let arr = getMyUploads();
-  arr.push(name);
-  localStorage.setItem('myUploads', JSON.stringify(arr));
+function cancelForm(){ selectedFile=null; document.getElementById('formBox').style.display='none'; }
+
+async function submitMemory(){
+  if(!selectedFile){ alert("Pilih gambar dulu"); return; }
+  const name = document.getElementById('inputName').value.trim() || "A GUEST";
+  const wish = document.getElementById('inputWish').value.trim() || "Selamat Pengantin Baru! ❤️";
+  document.getElementById('status').innerText = "Uploading... sabar ya ✨";
+  const fileName = Date.now() + "-" + selectedFile.name.replace(/[^a-zA-Z0-9.-]/g,'');
+  const {error: upErr} = await client.storage.from(BUCKET).upload(fileName, selectedFile);
+  if(upErr){ document.getElementById('status').innerText = "Error: "+upErr.message; return; }
+  const {error: dbErr} = await client.from('guest_memories').insert([{image_name:fileName, name:name.toUpperCase(), wish:wish, likes:0}]);
+  if(dbErr){ document.getElementById('status').innerText = "Error DB: "+dbErr.message; return; }
+  myUploads.push(fileName); localStorage.setItem('myUploads', JSON.stringify(myUploads));
+  document.getElementById('status').innerText = "Siap! Thank you ba! ❤️";
+  document.getElementById('formBox').style.display='none';
+  document.getElementById('inputName').value=""; document.getElementById('inputWish').value="";
+  selectedFile=null; loadGallery();
 }
-function openLightbox(url){
-  document.getElementById('lightboxImg').src = url;
-  document.getElementById('lightbox').classList.add('show');
-}
-function closeLightbox(){
-  document.getElementById('lightbox').classList.remove('show');
-}
+
 async function loadGallery(){
-  const {data} = await client.storage.from(BUCKET).list('', {limit:100, sortBy:{column:'created_at', order:'desc'}});
-  let my = getMyUploads();
-  let html = "";
-  if(data) for(let f of data){
-    if(f.name===".emptyFolderPlaceholder") continue;
-    const {data:u} = client.storage.from(BUCKET).getPublicUrl(f.name);
-    let btn = "";
-    if(my.includes(f.name)){
-      btn = `<button class="delBtn" onclick="event.stopPropagation(); deleteMyPhoto('${f.name}')">×</button>`;
-    }
-    html += `<div class="item"><img src="${u.publicUrl}" onclick="openLightbox('${u.publicUrl}')">${btn}</div>`;
+  const {data} = await client.from('guest_memories').select('*').order('created_at',{ascending:false}).limit(100);
+  let html="";
+  if(data) for(let m of data){
+    const {data:u} = client.storage.from(BUCKET).getPublicUrl(m.image_name);
+    const isLiked = likedIds.includes(m.id);
+    const isMine = myUploads.includes(m.image_name);
+    const delBtn = isMine ? <button class="delBtn" onclick="event.stopPropagation(); deleteMyPhoto(${m.id},'${m.image_name}')">×</button> : "";
+    const wishId = "wish-"+m.id;
+    const isLong = m.wish.length > 90;
+    html += `<div class="memory"><div class="wrap">${delBtn}<img src="${u.publicUrl}" onclick="openLightbox('${u.publicUrl}')" loading="lazy"></div>
+    <div class="body"><div class="wish ${isLong?'short':''}" id="${wishId}">${m.wish.replace(/</g,'&lt;')}</div>
+    ${isLong?<span class="readMore" onclick="document.getElementById('${wishId}').classList.toggle('short'); this.innerText = this.innerText=='Read full message' ? 'Show less' : 'Read full message'">Read full message</span>:''}
+    <div class="foot"><span class="name">${m.name}</span><button class="likeBtn ${isLiked?'liked':''}" onclick="toggleLike(${m.id},${m.likes},this)">${isLiked?'❤️':'🤍'} ${m.likes}</button></div></div></div>`;
   }
+  if(!data || data.length==0) html = "<p style='grid-column:1/3;color:#999;font-size:13px'>Belum ada memory lagi. Jadi yang pertama kongsi! ✨</p>";
   document.getElementById('gallery').innerHTML = html;
 }
-async function deleteMyPhoto(name){
-  if(!confirm("Padam gambar ni?")) return;
-  const {error} = await client.storage.from(BUCKET).remove([name]);
-  if(error){ alert("Error: "+error.message); }
-  else{
-    let arr = getMyUploads().filter(n=>n!==name);
-    localStorage.setItem('myUploads', JSON.stringify(arr));
+
+async function toggleLike(id, currentLikes, btn){
+  let isLiked = likedIds.includes(id);
+  let newLikes = isLiked ? currentLikes-1 : currentLikes+1;
+  const {error} = await client.from('guest_memories').update({likes:newLikes}).eq('id', id);
+  if(!error){
+    if(isLiked) likedIds = likedIds.filter(x=>x!==id); else likedIds.push(id);
+    localStorage.setItem('likedIds', JSON.stringify(likedIds));
     loadGallery();
   }
 }
-async function handleUpload(e){
-  const file = e.target.files[0];
-  if(!file) return;
-  document.getElementById('status').innerText = "Uploading... sabar ya ✨";
-  const name = Date.now() + "-" + file.name;
-  const {error} = await client.storage.from(BUCKET).upload(name, file);
-  if(error) document.getElementById('status').innerText = "Error: " + error.message;
-  else { document.getElementById('status').innerText = "Siap! Thank you! ❤️"; saveMyUpload(name); loadGallery(); }
-  e.target.value = "";
+async function deleteMyPhoto(id, name){
+  if(!confirm("Padam gambar ni?")) return;
+  await client.from('guest_memories').delete().eq('id', id);
+  await client.storage.from(BUCKET).remove([name]);
+  myUploads = myUploads.filter(n=>n!==name); localStorage.setItem('myUploads', JSON.stringify(myUploads));
+  loadGallery();
 }
-document.getElementById('fileInputCam').addEventListener('change', handleUpload);
-document.getElementById('fileInputGallery').addEventListener('change', handleUpload);
+document.getElementById('fileInputCam').addEventListener('change', handleFile);
+document.getElementById('fileInputGallery').addEventListener('change', handleFile);
 loadGallery();
 </script>
 </body>
