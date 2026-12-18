@@ -147,13 +147,17 @@ async function loadGallery(){
       imgUrl = u.publicUrl;
     }
     if(imgUrl && imgUrl.includes('res.cloudinary.com')){
-      imgUrl = imgUrl.replace('/upload/', '/upload/q_auto,f_auto,w_1200/');
+      if(m.is_video){
+        imgUrl = imgUrl.replace('/upload/', '/upload/q_auto:good,vc_auto/');
+      } else {
+        imgUrl = imgUrl.replace('/upload/', '/upload/q_auto,f_auto,w_1200/');
+      }
     }
     const isLiked=likedIds.includes(m.id);
     const isMine=myUploads.includes(m.image_name);
     const delBtn=isMine?`<button class="delBtn" onclick="event.stopPropagation(); deleteMyPhoto(${m.id},'${m.image_name}')">×</button>`:"";
     const wishId="wish-"+m.id; const isLong=(m.wish||"").length>90;
-    let media = m.is_video ? `<div style="position:relative"><video src="${imgUrl}" muted playsinline preload="none" onclick="openLightbox('${imgUrl}',true)"></video><button class="playBtn">▶</button></div>` : `<img src="${imgUrl}" onclick="openLightbox('${imgUrl}',false)" loading="lazy">`;
+    let media = m.is_video ? `<div style="position:relative"><video src="${imgUrl}" muted playsinline preload="metadata" onclick="openLightbox('${imgUrl}',true)"></video><button class="playBtn">▶</button></div>` : `<img src="${imgUrl}" onclick="openLightbox('${imgUrl}',false)" loading="lazy">`;
     html+=`<div class="memory">${delBtn}${media}<div class="body"><div class="wish ${isLong?'short':''}" id="${wishId}">${escapeHtml(m.wish)}</div>${isLong?`<span class="readMore" onclick="document.getElementById('${wishId}').classList.toggle('short'); this.innerText=this.innerText=='${t.readMore}'?'${t.showLess}':'${t.readMore}'">${t.readMore}</span>`:''}<div class="foot"><span class="name">${escapeHtml(m.name)}</span><button class="likeBtn ${isLiked?'liked':''}" onclick="toggleLike(${m.id},this)">${isLiked?'❤️':'♡'} ${m.likes}</button></div></div></div>`;
   }
   if(!data||data.length==0) html="<div class='empty'>"+t.empty+"</div>";
