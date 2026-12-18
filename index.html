@@ -86,7 +86,7 @@ body{margin:0;font-family:'Poppins',sans-serif;background:#f9f5f0;color:#2b2118;
 <div class="lightbox" id="lightbox" onclick="closeLightbox()"><span class="close">×</span><img id="lightboxImg"><video id="lightboxVideo" controls style="display:none"></video></div>
 <script>
 const SUPABASE_URL = "https://cvllajvwirxyfxqaszjs.supabase.co";
-const SUPABASE_KEY = "sb_publishable_A36CyCP51S3vwozGx1B3gQ_8pAOx6ms"; // key sb_publishable_ kau yang tadi tu
+const SUPABASE_KEY = "sb_publishable_A36CyCP51S3vwozGx1B3gQ_8pAOx6ms";
 const CLOUD_NAME = "sr9aukpt";
 const UPLOAD_PRESET = "wedding_guest";
 const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -119,19 +119,19 @@ async function uploadToCloudinary(file){
 
 async function submitMemory(){
   if(!selectedFile) return;
+  const fileToUpload = selectedFile;
   const btn=document.getElementById('submitBtn'); btn.disabled=true; btn.innerText="Uploading...";
   const name=document.getElementById('inputName').value.trim()||"A GUEST";
   const wish=document.getElementById('inputWish').value.trim()||"Selamat Pengantin Baru! ❤️";
-  const isVideo=selectedFile.type.startsWith('video');
+  const isVideo=fileToUpload.type.startsWith('video');
   closeModal(); document.getElementById('status').innerText=TEXTS[currentLang].uploading;
   try{
-    const up = await uploadToCloudinary(selectedFile);
-    // up.public_id = id kat Cloudinary, up.secure_url = link gambar
+    const up = await uploadToCloudinary(fileToUpload);
     const {error:dbErr}=await client.from('guest_memories').insert([{image_name: up.public_id, image_url: up.secure_url, name:name.toUpperCase().slice(0,30), wish:wish.slice(0,500), likes:0, is_video:isVideo}]);
     if(dbErr) throw dbErr;
     myUploads.push(up.public_id); localStorage.setItem('myUploads', JSON.stringify(myUploads));
     document.getElementById('status').innerText=TEXTS[currentLang].done;
-    document.getElementById('inputName').value=""; document.getElementById('inputWish').value=""; selectedFile=null;
+    document.getElementById('inputName').value=""; document.getElementById('inputWish').value="";
   }catch(e){ document.getElementById('status').innerText="Error: "+e.message; console.error(e); }
   btn.disabled=false; btn.innerText="Share Memory ✨"; loadGallery();
 }
@@ -141,13 +141,11 @@ async function loadGallery(){
   if(error){ document.getElementById('gallery').innerHTML="<div class='empty'>Error load: "+escapeHtml(error.message)+"</div>"; return; }
   let html=""; const t=TEXTS[currentLang];
   if(data) for(let m of data){
-    // Kalau gambar lama dari Supabase Storage, guna cara lama. Kalau baru dari Cloudinary, guna image_url
     let imgUrl = m.image_url;
     if(!imgUrl && m.image_name){
       const {data:u} = client.storage.from("Majlis Photo").getPublicUrl(m.image_name);
       imgUrl = u.publicUrl;
     }
-    // Auto optimize Cloudinary: tambah q_auto,f_auto,w_1200 kat URL
     if(imgUrl && imgUrl.includes('res.cloudinary.com')){
       imgUrl = imgUrl.replace('/upload/', '/upload/q_auto,f_auto,w_1200/');
     }
@@ -168,7 +166,6 @@ async function toggleLike(id, btn){
   const {error}=await client.rpc(fn, {row_id: id});
   if(!error){ if(liked) likedIds=likedIds.filter(x=>x!==id); else likedIds.push(id); localStorage.setItem('likedIds',JSON.stringify(likedIds)); await loadGallery(); }
   else {
-    // Fallback kalau RPC belum buat lagi, guna cara lama
     const {data} = await client.from('guest_memories').select('likes').eq('id',id).single();
     if(data) await client.from('guest_memories').update({likes: liked ? data.likes-1 : data.likes+1}).eq('id',id);
     if(liked) likedIds=likedIds.filter(x=>x!==id); else likedIds.push(id);
